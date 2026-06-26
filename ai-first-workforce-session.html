@@ -54,12 +54,14 @@
   }
 
   /* ---------- STAGE / SCALE-TO-FIT CANVAS ---------- */
+  /* Static fallback scale (~typical laptop) in case JS doesn't run; JS refines this exactly on load/resize. */
   .canvas{
     position:fixed;
-    top:0; left:0;
+    top:50%; left:50%;
     width:1680px;
     height:1000px;
-    transform-origin:top left;
+    transform:translate(-50%,-50%) scale(0.85);
+    transform-origin:center center;
     background:var(--paper);
     border-radius:30px;
     box-shadow:0 50px 130px rgba(0,0,0,0.45);
@@ -71,13 +73,13 @@
     overflow:hidden;
   }
 
-  .blk{ opacity:0; transform:translateY(16px); transition:opacity .65s ease, transform .65s ease; }
-  .canvas.show .blk{ opacity:1; transform:translateY(0); }
-  .canvas.show .blk:nth-of-type(1){transition-delay:.05s;}
-  .canvas.show .blk:nth-of-type(2){transition-delay:.18s;}
-  .canvas.show .blk:nth-of-type(3){transition-delay:.32s;}
-  .canvas.show .blk:nth-of-type(4){transition-delay:.46s;}
-  .canvas.show .blk:nth-of-type(5){transition-delay:.6s;}
+  .blk{ opacity:0; animation:fadeUp .7s ease both; }
+  .blk:nth-of-type(1){animation-delay:.05s;}
+  .blk:nth-of-type(2){animation-delay:.18s;}
+  .blk:nth-of-type(3){animation-delay:.32s;}
+  .blk:nth-of-type(4){animation-delay:.46s;}
+  .blk:nth-of-type(5){animation-delay:.6s;}
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
 
   /* ---------- HEADER ---------- */
   .top{ flex:0 0 auto; }
@@ -434,17 +436,13 @@
 </div>
 
 <script>
-  const canvas = document.getElementById('canvas');
-  const W = 1680, H = 1000;
+  var canvas = document.getElementById('canvas');
   function fit(){
-    const s = Math.min(window.innerWidth / W, window.innerHeight / H);
-    const left = (window.innerWidth - W * s) / 2;
-    const top = (window.innerHeight - H * s) / 2;
-    canvas.style.transform = `translate(${left}px, ${top}px) scale(${s})`;
+    var s = Math.min(window.innerWidth / 1680, window.innerHeight / 1000);
+    canvas.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
   }
   window.addEventListener('resize', fit);
   fit();
-  requestAnimationFrame(() => requestAnimationFrame(() => canvas.classList.add('show')));
 </script>
 </body>
 </html>
